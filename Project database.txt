@@ -1,0 +1,74 @@
+-- WARNING: This schema is for context only and is not meant to be run.
+-- Table order and constraints may not be valid for execution.
+
+CREATE TABLE public.Checkups (
+  CheckupPassword character varying NOT NULL,
+  CheckupTime timestamp without time zone NOT NULL,
+  Id integer NOT NULL DEFAULT nextval('pregledi_id_seq'::regclass),
+  PatientId integer NOT NULL,
+  CONSTRAINT Checkups_pkey PRIMARY KEY (Id)
+);
+CREATE TABLE public.ClinicalSurvivals (
+  PatientId character varying NOT NULL,
+  CancerCohort character varying NOT NULL,
+  DSS integer NOT NULL,
+  OS integer NOT NULL,
+  ClinicalStage character varying NOT NULL,
+  SourceFile character varying NOT NULL,
+  Id integer NOT NULL DEFAULT nextval('"ClinicalSurvivals_Id_seq"'::regclass),
+  InsertedAt timestamp without time zone NOT NULL DEFAULT now(),
+  CONSTRAINT ClinicalSurvivals_pkey PRIMARY KEY (Id)
+);
+CREATE TABLE public.Documentation (
+  Id integer NOT NULL DEFAULT nextval('dokumentacije_id_seq'::regclass),
+  PatientId integer,
+  CONSTRAINT Documentation_pkey PRIMARY KEY (Id)
+);
+CREATE TABLE public.GeneExpressions (
+  PatientId character varying NOT NULL,
+  CancerCohort character varying NOT NULL,
+  Gene character varying NOT NULL,
+  Value double precision NOT NULL,
+  SourceFile character varying NOT NULL,
+  Id integer NOT NULL DEFAULT nextval('"GeneExpressions_Id_seq"'::regclass),
+  InsertedAt timestamp without time zone NOT NULL DEFAULT now(),
+  CONSTRAINT GeneExpressions_pkey PRIMARY KEY (Id)
+);
+CREATE TABLE public.Illnesses (
+  Start date NOT NULL,
+  Naziv character varying NOT NULL,
+  End date,
+  DocumentationId integer NOT NULL,
+  Id integer NOT NULL DEFAULT nextval('bolesti_id_seq'::regclass),
+  CONSTRAINT Illnesses_pkey PRIMARY KEY (Id),
+  CONSTRAINT bolesti_dokumentacijaid_fkey FOREIGN KEY (DocumentationId) REFERENCES public.Documentation(Id)
+);
+CREATE TABLE public.Images (
+  Path character varying NOT NULL,
+  CheckupId integer NOT NULL,
+  Id integer NOT NULL DEFAULT nextval('slike_id_seq'::regclass),
+  CONSTRAINT Images_pkey PRIMARY KEY (Id),
+  CONSTRAINT slike_pregledid_fkey FOREIGN KEY (CheckupId) REFERENCES public.Checkups(Id)
+);
+CREATE TABLE public.Medicines (
+  Naziv character varying NOT NULL,
+  Id integer NOT NULL DEFAULT nextval('lijekovi_id_seq'::regclass),
+  CONSTRAINT Medicines_pkey PRIMARY KEY (Id)
+);
+CREATE TABLE public.Patients (
+  OIB character varying NOT NULL UNIQUE,
+  Id integer NOT NULL DEFAULT nextval('"Pacijenti_Id_seq"'::regclass),
+  Name character varying NOT NULL,
+  Surname character varying NOT NULL,
+  DOB date NOT NULL,
+  Sex integer NOT NULL,
+  CONSTRAINT Patients_pkey PRIMARY KEY (Id)
+);
+CREATE TABLE public.Prescriptions (
+  MedicineId integer NOT NULL,
+  CheckupId integer NOT NULL,
+  Id integer NOT NULL DEFAULT nextval('recepti_id_seq'::regclass),
+  CONSTRAINT Prescriptions_pkey PRIMARY KEY (Id),
+  CONSTRAINT recepti_pregledid_fkey FOREIGN KEY (CheckupId) REFERENCES public.Checkups(Id),
+  CONSTRAINT recepti_lijekid_fkey FOREIGN KEY (MedicineId) REFERENCES public.Medicines(Id)
+);
